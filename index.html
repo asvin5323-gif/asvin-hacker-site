@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>ASVIN ROOT SYSTEM</title>
+
+<style>
+body{
+margin:0;
+background:black;
+color:#0f0;
+font-family:monospace;
+overflow:hidden;
+}
+
+/* MATRIX */
+canvas{
+position:fixed;
+top:0;
+left:0;
+z-index:-2;
+}
+
+/* GLITCH */
+.glitch{animation:glitch .25s infinite;}
+@keyframes glitch{
+0%{transform:translate(0)}
+25%{transform:translate(2px,-2px)}
+50%{transform:translate(-2px,2px)}
+75%{transform:translate(2px,2px)}
+}
+
+/* INTRO */
+#intro{
+position:absolute;
+width:100%;
+top:40%;
+text-align:center;
+font-size:40px;
+color:red;
+animation:fadeOut 3s forwards;
+}
+@keyframes fadeOut{to{opacity:0}}
+
+/* TERMINAL */
+#terminal{
+position:absolute;
+top:10%;
+left:10%;
+width:80%;
+font-size:18px;
+white-space:pre-line;
+}
+
+/* LOGIN */
+#loginBox{
+display:none;
+position:absolute;
+top:60%;
+left:50%;
+transform:translate(-50%,-50%);
+text-align:center;
+}
+
+input,button{
+padding:12px;
+background:black;
+border:2px solid #0f0;
+color:#0f0;
+}
+
+/* BLOOD TEXT */
+.blood{
+display:none;
+position:absolute;
+top:15%;
+width:100%;
+text-align:center;
+font-size:90px;
+color:red;
+text-shadow:0 0 30px darkred;
+}
+.blood::after{
+content:"|||||";
+display:block;
+letter-spacing:20px;
+animation:drip 1.5s infinite;
+}
+@keyframes drip{to{transform:translateY(40px);opacity:0}}
+
+/* FALL TEXT */
+#hackText{
+display:none;
+position:absolute;
+top:-100px;
+width:100%;
+text-align:center;
+font-size:26px;
+animation:fall 6s linear forwards;
+}
+@keyframes fall{to{top:90%}}
+
+/* SCAN BAR */
+#scan{
+position:absolute;
+top:0;
+width:100%;
+height:4px;
+background:#0f0;
+animation:scan 3s linear infinite;
+opacity:.6;
+}
+@keyframes scan{from{top:0}to{top:100%}}
+
+/* EYE EFFECT */
+#eyeOverlay{
+position:fixed;
+inset:0;
+background:rgba(0,0,0,.7);
+display:none;
+z-index:9999;
+justify-content:center;
+align-items:center;
+}
+
+.eyeWrap{
+width:220px;
+height:120px;
+background:white;
+border-radius:120px;
+position:relative;
+box-shadow:0 0 40px red;
+animation:blinkEye 4s infinite;
+}
+
+.eyeBall{
+width:50px;
+height:50px;
+background:black;
+border-radius:50%;
+position:absolute;
+top:35px;
+left:85px;
+animation:lookAround 3s infinite;
+}
+
+@keyframes blinkEye{
+0%,90%,100%{height:120px;}
+95%{height:10px;}
+}
+
+@keyframes lookAround{
+0%{left:40px;}
+50%{left:130px;}
+100%{left:40px;}
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+<div id="scan"></div>
+
+<div id="intro">INITIALIZING ROOT ACCESS...</div>
+<div id="terminal"></div>
+
+<div id="loginBox">
+<h2>ENTER PIN</h2>
+<input type="password" id="pin">
+<button onclick="checkPin()">ACCESS</button>
+</div>
+
+<div class="blood" id="asvinText">ASVIN</div>
+<div id="hackText">SYSTEM OVERRIDDEN • ROOT GRANTED</div>
+
+<!-- EYE -->
+<div id="eyeOverlay">
+  <div class="eyeWrap">
+    <div class="eyeBall"></div>
+  </div>
+</div>
+
+<!-- SOUNDS -->
+<audio id="alarm">
+<source src="https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg">
+</audio>
+
+<audio id="typeSound">
+<source src="https://actions.google.com/sounds/v1/foley/keyboard_typing_fast.ogg">
+</audio>
+
+<script>
+/* MATRIX */
+const canvas=document.getElementById("matrix");
+const ctx=canvas.getContext("2d");
+canvas.height=innerHeight;
+canvas.width=innerWidth;
+
+const letters="01ASVINROOT";
+const size=14;
+const cols=canvas.width/size;
+const drops=[];
+for(let i=0;i<cols;i++) drops[i]=1;
+
+function draw(){
+ctx.fillStyle="rgba(0,0,0,0.05)";
+ctx.fillRect(0,0,canvas.width,canvas.height);
+ctx.fillStyle="#0f0";
+ctx.font=size+"px monospace";
+for(let i=0;i<drops.length;i++){
+let t=letters[Math.floor(Math.random()*letters.length)];
+ctx.fillText(t,i*size,drops[i]*size);
+if(drops[i]*size>canvas.height&&Math.random()>0.975) drops[i]=0;
+drops[i]++;
+}}
+setInterval(draw,33);
+
+/* TERMINAL */
+const lines=[
+"booting kernel...",
+"bypassing firewall...",
+"injecting modules...",
+"decrypting system...",
+"establishing root shell...",
+"done."
+];
+
+let li=0;
+function typeLine(){
+if(li<lines.length){
+terminal.innerHTML+=lines[li]+"\n";
+typeSound.play();
+li++;
+setTimeout(typeLine,600);
+}else{
+loginBox.style.display="block";
+}}
+setTimeout(typeLine,1500);
+
+/* PIN */
+function checkPin(){
+if(pin.value==="1234"){
+sessionStorage.setItem("asvin_unlock","true");
+unlockSystem();
+}else alert("PIN SALAH");
+}
+
+function unlockSystem(){
+loginBox.style.display="none";
+terminal.style.display="none";
+intro.style.display="none";
+asvinText.style.display="block";
+hackText.style.display="block";
+document.body.classList.add("glitch");
+alarm.play();
+showEye();
+}
+
+/* SESSION LOCK */
+window.onload=function(){
+if(sessionStorage.getItem("asvin_unlock")==="true"){
+unlockSystem();
+}}
+window.onbeforeunload=function(){
+sessionStorage.removeItem("asvin_unlock");
+}
+
+/* EYE 30 DETIK */
+function showEye(){
+eyeOverlay.style.display="flex";
+setTimeout(()=>{eyeOverlay.style.display="none";},30000);
+}
+</script>
+
+</body>
+</html>
